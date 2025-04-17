@@ -8,8 +8,10 @@ autosplit: true
 concurrency: 4
 parallelism: 1
 
+tunnel: true
+
 matrix:
-  os: [mac, win, linux]
+  os: [win]
 
 env:
   CACHE_DIR: m2_cache_dir
@@ -31,7 +33,8 @@ testDiscovery:
       grep 'test name' xml/testng_linux.xml | awk '{print$2}' | sed 's/name=//g' | sed 's/\x3e//g'
 
 pre:
-  - mvn dependency:resolve
+  - powershell -Command netsh winhttp set proxy "${LT_PROXY_HOST}:${LT_PROXY_PORT}"
+  - powershell -Command netsh winhttp show proxy
 
 linuxTestRunnerCommand: mvn test -Dplatname=linux -Dmaven.repo.local=./.m2 dependency:resolve -DselectedTests=$test
 winTestRunnerCommand: mvn test `-Dplatname=win `-Dmaven.repo.local=./.m2 dependency:resolve `-DselectedTests=$test
